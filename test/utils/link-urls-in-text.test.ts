@@ -75,4 +75,13 @@ describe('linkUrlsInText', () => {
       'I am a test for <a href="https://archive.org/details/https-info" rel="ugc nofollow" target="_blank">archive.org/details/https-info</a>',
     );
   });
+
+  it('ends a match at a quote so text cannot become attributes', () => {
+    const result = linkUrlsInText('archive.org/x"onmouseover="alert(1)');
+    const div = document.createElement('div');
+    div.innerHTML = result;
+    const anchor = div.querySelector('a');
+    expect(anchor?.getAttribute('href')).to.equal('https://archive.org/x');
+    expect(anchor?.hasAttribute('onmouseover')).to.be.false;
+  });
 });
