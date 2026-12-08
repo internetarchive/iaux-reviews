@@ -8,9 +8,13 @@
  * - Any number of subdirectories/paths
  * - Optional querystring parameters
  * - Optional anchor
+ *
+ * Quotes and angle brackets end a match. The match is put into an anchor tag
+ * that gets rendered as raw HTML, so a quote inside one would close the href
+ * and turn the rest of the text into attributes.
  */
 const URL_REGEXP =
-  /(http(s)?)?(:\/\/)?([a-zA-Z][-a-z0-9]*(\.[-a-z0-9]+)+(\/[^\s\?#<]*)*(\?[^\s#]*)?(#[^\s]*)?)/;
+  /(http(s)?)?(:\/\/)?([a-zA-Z][-a-z0-9]*(\.[-a-z0-9]+)+(\/[^\s?#<>"']*)*(\?[^\s#<>"']*)?(#[^\s<>"']*)?)/;
 
 /**
  * Transforms any links in text into live clickable anchor tags.
@@ -31,8 +35,11 @@ export default function linkUrlsInText(text: string): string {
   // Add live links
   const textWithLiveLinks = textWithExistingLinksPreserved.replace(
     URL_REGEXP,
-    match =>
-      (match = `<a href="${!match.match(/^(https|http)/) ? 'https://' + match : match}" rel="ugc nofollow" target="_blank">${match}</a>`),
+    match => {
+      const url = match.match(/^(https|http)/) ? match : `https://${match}`;
+      const href = url.replace(/"/g, '&quot;');
+      return `<a href="${href}" rel="ugc nofollow" target="_blank">${match}</a>`;
+    },
   );
 
   // Restore existing links
